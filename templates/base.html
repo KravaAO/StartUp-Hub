@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Collabix{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'projects/projects.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="pj-header">
+    <a class="pj-brand" href="{% url 'projects:list' %}">Collabix</a>
+    <nav class="pj-nav">
+      <a href="{% url 'projects:list' %}">Каталог</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'projects:create' %}">Новий проєкт</a>
+        <a href="{% url 'profile' %}">Профіль</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="pj-nav-button">Вийти</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Увійти</a>
+        <a href="{% url 'register' %}">Реєстрація</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if messages %}
+    <div class="pj-messages" aria-label="Повідомлення">
+      {% for message in messages %}
+        <p class="pj-alert pj-alert-{{ message.tags }}" role="status">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="pj-page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

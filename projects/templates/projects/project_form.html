@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Редагування проєкту{% else %}Новий проєкт{% endif %}{% endblock %}
+
+{% block content %}
+  <article class="pj-detail">
+    <p class="pj-back">
+      {% if is_edit %}
+        <a href="{% url 'projects:detail' project.pk %}">До проєкту</a>
+      {% else %}
+        <a href="{% url 'projects:list' %}">До каталогу</a>
+      {% endif %}
+    </p>
+    <h1>{% if is_edit %}Редагування «{{ project.title }}»{% else %}Новий проєкт{% endif %}</h1>
+    <p class="pj-card-lead">Після збереження проєкт лишається чернеткою, доки ви його не опублікуєте.</p>
+
+    <form class="pj-form" method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="pj-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <small class="pj-field-error">{{ error }}</small>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit">{% if is_edit %}Зберегти{% else %}Створити чернетку{% endif %}</button>
+    </form>
+  </article>
+{% endblock %}
