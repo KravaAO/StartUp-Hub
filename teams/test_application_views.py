@@ -1,6 +1,7 @@
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from projects.models import Project, ProjectRole
 from teams.models import Application
@@ -58,6 +59,32 @@ class ApplicationViewTests(TestCase):
             self.url, {"message": "Друга"}
         )
         self.assertEqual(response.status_code, 409)
+
+    def test_only_one_pending_application_can_take_the_last_slot(self):
+        self.role.slots = 1
+        self.role.save(update_fields=["slots"])
+        second_candidate = get_user_model().objects.create_user(
+            username="second_candidate"
+        )
+        for candidate in (self.user, second_candidate):
+            self.client.force_login(candidate)
+            self.assertEqual(self.client.post(self.url).status_code, 201)
+
+        first = Application.objects.get(project_role=self.role, applicant=self.user)
+        second = Application.objects.get(
+            project_role=self.role, applicant=second_candidate
+        )
+        self.client.force_login(self.owner)
+        first_decision = self.client.post(reverse("teams:approve", args=[first.pk]))
+        second_decision = self.client.post(reverse("teams:approve", args=[second.pk]))
+        self.assertEqual(first_decision.status_code, 302)
+        self.assertEqual(second_decision.status_code, 409)
+
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(first.status, Application.Status.APPROVED)
+        self.assertEqual(second.status, Application.Status.PENDING)
+        self.assertEqual(self.role.memberships.get().user_id, self.user.pk)
 
     def test_closed_role_rejected(self):
         self.role.is_open = False
@@ -227,6 +254,30 @@ class ApplicationDecisionTests(TestCase):
             ).count(),
             1
         )
+
+    def test_full_role_rejects_new_application_without_saving(self):
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(self.approve_url).status_code, 302)
+        self.client.force_login(self.outsider)
+        before = Application.objects.count()
+
+        response = self.client.post(reverse("teams:apply", args=[self.role.pk]))
+
+        self.assertContains(response, "Вільних місць більше немає.", status_code=409)
+        self.assertEqual(Application.objects.count(), before)
+
+    def test_filled_role_does_not_block_another_role_in_the_same_project(self):
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(self.approve_url).status_code, 302)
+        other_role = ProjectRole.objects.create(
+            project=self.project, title="Designer", description="UI", slots=1
+        )
+        self.client.force_login(self.outsider)
+
+        response = self.client.post(reverse("teams:apply", args=[other_role.pk]))
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(other_role.applications.filter(applicant=self.outsider).exists())
 
     def test_approve_only_accepts_post(self):
         self.client.force_login(self.owner)
