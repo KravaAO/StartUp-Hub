@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if is_edit %}Редагувати проєкт{% else %}Нова ідея{% endif %}</title>
+</head>
+<body>
+  <main>
+    <h1>{% if is_edit %}Редагувати проєкт{% else %}Нова ідея{% endif %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Зберегти</button>
+    </form>
+  </main>
+</body>
+</html>

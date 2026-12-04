@@ -13,75 +13,44 @@
   </header>
 
   <main class="pj-page">
-    <form class="pj-filters" action="#" method="get">
+    <form class="pj-filters" action="{% url 'projects:list' %}" method="get">
       <label class="pj-field">
         Назва
-        <input type="search" name="q" placeholder="Пошук за назвою">
+        <input type="search" name="q" placeholder="Пошук за назвою" value="{{ q }}">
       </label>
       <label class="pj-field">
         Статус
         <select name="status">
           <option value="">Усі</option>
-          <option>Чернетка</option>
-          <option>Набір</option>
-          <option>Активний</option>
-          <option>Архів</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
         </select>
       </label>
       <label class="pj-field">
         Категорія
         <select name="category">
           <option value="">Усі</option>
-          <option>Освіта</option>
-          <option>Сервіс</option>
-          <option>Креатив</option>
+          {% for category in categories %}
+            <option value="{{ category.pk }}"{% if selected_category == category.pk|stringformat:"s" %} selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
         </select>
       </label>
+      <button type="submit">Знайти</button>
     </form>
 
     <section class="pj-grid" aria-label="Проєкти">
-      <article class="pj-card">
-        <div class="pj-card-tags">
-          <span class="pj-status pj-status-active">Активний</span>
-          <span class="pj-category">Освіта</span>
-        </div>
-        <h2 class="pj-card-title">
-          <a href="project_detail.html">Обмін конспектами</a>
-        </h2>
-        <p class="pj-card-lead">Студенти діляться короткими нотатками з пар.</p>
-        <p class="pj-card-slots">Відкритих місць: 2</p>
-      </article>
-
-      <article class="pj-card">
-        <div class="pj-card-tags">
-          <span class="pj-status pj-status-recruiting">Набір</span>
-          <span class="pj-category">Сервіс</span>
-        </div>
-        <h2 class="pj-card-title">
-          <a href="project_detail.html">Маркет локальних кав'ярень</a>
-        </h2>
-        <p class="pj-card-lead">Карта кав'ярень поруч із домом і пошук команди.</p>
-        <p class="pj-card-slots">Відкритих місць: 3</p>
-      </article>
-
-      <article class="pj-card">
-        <div class="pj-card-tags">
-          <span class="pj-status pj-status-recruiting">Набір</span>
-          <span class="pj-category">Креатив</span>
-        </div>
-        <h2 class="pj-card-title">
-          <a href="project_detail.html">Майстерня історій</a>
-        </h2>
-        <p class="pj-card-lead">Короткі історії міста, які збирає маленька редакція.</p>
-        <p class="pj-card-slots">Відкритих місць: 1</p>
-      </article>
+      {% for project in projects %}
+        {% include "projects/_project_card.html" %}
+      {% endfor %}
     </section>
 
-    <!-- Порожній стан: прибери hidden, коли карток немає, і сховай сітку. -->
-    <div class="pj-empty" hidden>
+    {% if not projects %}
+    <div class="pj-empty">
       <p class="pj-empty-title">Проєктів ще немає</p>
       <p class="pj-empty-text">Коли з’явиться ідея, вона стане карткою в цьому списку.</p>
     </div>
+    {% endif %}
   </main>
 </body>
 </html>
