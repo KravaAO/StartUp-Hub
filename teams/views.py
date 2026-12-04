@@ -64,6 +64,11 @@ def apply_to_role(request, role_id):
 
             try:
                 with transaction.atomic():
+                    locked_role = get_object_or_404(
+                        ProjectRole.objects.select_for_update(), pk=role.pk
+                    )
+                    if locked_role.memberships.count() >= locked_role.slots:
+                        return HttpResponse("Вільних місць більше немає.", status=409)
                     application.save()
             except IntegrityError:
                 return HttpResponse(
