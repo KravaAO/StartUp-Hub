@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог проєктів{% endblock %}
+
+{% block content %}
+  <form class="pj-filters" method="get" action="">
+    <label class="pj-field">
+      Назва
+      <input type="search" name="q" value="{{ q }}" placeholder="Пошук за назвою">
+    </label>
+    <label class="pj-field">
+      Статус
+      <select name="status">
+        <option value="">Усі</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="pj-field">
+      Категорія
+      <select name="category">
+        <option value="">Усі</option>
+        {% for c in categories %}
+          <option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}>
+            {{ c.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  <section class="pj-grid" aria-label="Проєкти">
+    {% for project in projects %}
+      {% include "projects/_project_card.html" %}
+    {% empty %}
+      <div class="pj-empty">
+        <p class="pj-empty-title">Проєктів ще немає</p>
+        <p class="pj-empty-text">Коли з’явиться публічна ідея, вона стане карткою в цьому списку.</p>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

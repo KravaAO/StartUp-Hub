@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Подати заявку{% endblock %}
+
+{% block content %}
+  <article class="pj-detail">
+    <h1>Подати заявку</h1>
+    <h2>{{ role.title }}</h2>
+    <p class="pj-card-lead">Проєкт: {{ role.project.title }}</p>
+
+    <form class="pj-form" method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="pj-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <small class="pj-field-error">{{ error }}</small>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit">Надіслати заявку</button>
+    </form>
+  </article>
+{% endblock %}
