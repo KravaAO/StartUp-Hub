@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Дошка · {{ project.title }}{% endblock %}
+
+{% block content %}
+  <p class="pj-back"><a href="{% url 'projects:detail' project.pk %}">До проєкту</a></p>
+  <h1>{{ project.title }}</h1>
+  <p class="pj-card-lead">Канбан-дошка задач.</p>
+
+  <div class="pj-board">
+    <section class="pj-column" aria-labelledby="col-planned">
+      <h2 id="col-planned">Planned</h2>
+      {% for task in planned_tasks %}
+        {% include "workspace/_task_card.html" %}
+      {% empty %}
+        <p class="pj-empty-text">Немає задач.</p>
+      {% endfor %}
+    </section>
+    <section class="pj-column" aria-labelledby="col-progress">
+      <h2 id="col-progress">In Progress</h2>
+      {% for task in in_progress_tasks %}
+        {% include "workspace/_task_card.html" %}
+      {% empty %}
+        <p class="pj-empty-text">Немає задач.</p>
+      {% endfor %}
+    </section>
+    <section class="pj-column" aria-labelledby="col-done">
+      <h2 id="col-done">Done</h2>
+      {% for task in done_tasks %}
+        {% include "workspace/_task_card.html" %}
+      {% empty %}
+        <p class="pj-empty-text">Немає задач.</p>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}
