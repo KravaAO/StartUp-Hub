@@ -1,46 +1,33 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <title>Заявки | Collabix</title>
-</head>
-<body>
+{% block title %}Заявки · {{ project.title }}{% endblock %}
 
-<h1>Заявки на проєкт: {{ project.title }}</h1>
+{% block content %}
+  <article class="pj-detail">
+    <p class="pj-back"><a href="{% url 'projects:detail' project.pk %}">До проєкту</a></p>
+    <h1>Заявки на проєкт: {{ project.title }}</h1>
 
-{% for application in applications %}
-    <div>
+    {% for application in applications %}
+      <article class="pj-role">
         <h3>{{ application.applicant.username }}</h3>
-
-        <p>
-            Посада: {{ application.project_role.title }}
-        </p>
-
+        <p>Посада: {{ application.project_role.title }}</p>
         <p>{{ application.message }}</p>
-
         <p>Статус: {{ application.get_status_display }}</p>
-
         {% if application.status == "pending" %}
-
-            <form method="post"
-                  action="{% url 'teams:approve' application.id %}">
-                {% csrf_token %}
-                <button type="submit">Схвалити</button>
+          <div class="pj-actions">
+            <form method="post" action="{% url 'teams:approve' application.id %}">
+              {% csrf_token %}
+              <button type="submit" class="pj-action">Схвалити</button>
             </form>
-
-            <form method="post"
-                  action="{% url 'teams:reject' application.id %}">
-                {% csrf_token %}
-                <button type="submit">Відхилити</button>
+            <form method="post" action="{% url 'teams:reject' application.id %}">
+              {% csrf_token %}
+              <button type="submit" class="pj-action">Відхилити</button>
             </form>
-
+          </div>
         {% endif %}
-    </div>
-    <hr>
-{% empty %}
-    <p>Заявок поки немає.</p>
-{% endfor %}
-
-</body>
-</html>
+      </article>
+    {% empty %}
+      <p class="pj-empty-text">Заявок поки немає.</p>
+    {% endfor %}
+  </article>
+{% endblock %}

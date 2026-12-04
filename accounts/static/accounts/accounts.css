@@ -72,6 +72,7 @@
     padding: 32px;
     margin: 30px auto;
     background: #191e28;
+    color: #e8eaf0;
     border: 1px solid #303746;
     border-radius: 14px;
 }
@@ -83,6 +84,7 @@
 
 .acc-header h1 {
     margin: 0 0 10px;
+    color: #e8eaf0;
     font-size: 27px;
 }
 
@@ -256,6 +258,7 @@
 }
 
 .acc-info-item strong {
+    color: #e8eaf0;
     font-size: 15px;
 }
 
@@ -303,6 +306,7 @@
 
 .acc-section-heading h2 {
     margin: 0 0 8px;
+    color: #e8eaf0;
     font-size: 22px;
 }
 
@@ -324,8 +328,10 @@
     gap: 12px;
 }
 
-.acc-application-header h3 {
+.acc-application-header h3,
+.acc-empty h3 {
     margin: 0;
+    color: #e8eaf0;
     font-size: 16px;
 }
 

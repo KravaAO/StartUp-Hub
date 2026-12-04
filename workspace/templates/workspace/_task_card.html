@@ -1,0 +1,8 @@
+<article class="pj-task">
+  <h3>{{ task.title }}</h3>
+  {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+  <p class="pj-card-slots">
+    {% if task.assignee %}{{ task.assignee.username }}{% else %}Без виконавця{% endif %}
+    {% if task.deadline %} · до {{ task.deadline|date:"d.m.Y" }}{% endif %}
+  </p>
+</article>
