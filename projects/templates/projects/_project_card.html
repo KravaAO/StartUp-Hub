@@ -1,12 +1,6 @@
 <article class="pj-card">
   <div class="pj-card-tags">
-    <span class="pj-status pj-status-{{ project.status }}">
-      {% if project.status == "draft" %}Чернетка
-      {% elif project.status == "recruiting" %}Набір
-      {% elif project.status == "active" %}Активний
-      {% else %}Архів
-      {% endif %}
-    </span>
+    <span class="pj-status pj-status-{{ project.status }}">{{ project.get_status_display }}</span>
     {% if project.category %}
       <span class="pj-category">{{ project.category.name }}</span>
     {% endif %}

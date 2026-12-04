@@ -3,7 +3,7 @@
 {% block title %}Каталог проєктів{% endblock %}
 
 {% block content %}
-  <form class="pj-filters" method="get" action="{% url 'projects:list' %}">
+  <form class="pj-filters" method="get" action="">
     <label class="pj-field">
       Назва
       <input type="search" name="q" value="{{ q }}" placeholder="Пошук за назвою">
@@ -13,9 +13,7 @@
       <select name="status">
         <option value="">Усі</option>
         {% for value, label in statuses %}
-          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
-            {% if value == "draft" %}Чернетка{% elif value == "recruiting" %}Набір{% elif value == "active" %}Активний{% else %}Архів{% endif %}
-          </option>
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
     </label>
@@ -23,9 +21,9 @@
       Категорія
       <select name="category">
         <option value="">Усі</option>
-        {% for category in categories %}
-          <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>
-            {{ category.name }}
+        {% for c in categories %}
+          <option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}>
+            {{ c.name }}
           </option>
         {% endfor %}
       </select>

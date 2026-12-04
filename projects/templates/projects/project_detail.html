@@ -6,13 +6,7 @@
   <article class="pj-detail">
     <p class="pj-back"><a href="{% url 'projects:list' %}">До каталогу</a></p>
     <div class="pj-card-tags">
-      <span class="pj-status pj-status-{{ project.status }}">
-        {% if project.status == "draft" %}Чернетка
-        {% elif project.status == "recruiting" %}Набір
-        {% elif project.status == "active" %}Активний
-        {% else %}Архів
-        {% endif %}
-      </span>
+      <span class="pj-status pj-status-{{ project.status }}">{{ project.get_status_display }}</span>
       {% if project.category %}
         <span class="pj-category">{{ project.category.name }}</span>
       {% endif %}
@@ -64,7 +58,15 @@
                 {% endif %}
               </div>
               <p>{{ role.description|linebreaksbr }}</p>
-              {% if role.is_open and not is_owner %}
+              {% if is_owner %}
+                <div class="pj-actions">
+                  <a class="pj-action" href="{% url 'projects:role_edit' role.pk %}">Редагувати</a>
+                  <form method="post" action="{% url 'projects:role_close' role.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="pj-action">Закрити</button>
+                  </form>
+                </div>
+              {% elif role.is_open %}
                 <p class="pj-role-apply">
                   <a href="{% url 'teams:apply' role.pk %}">Податись</a>
                 </p>
